@@ -20,17 +20,17 @@ You can use the `parentTable` parameter in the `FieldAttribute` to define the pa
 class Class1
 {
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 }
 
 #[TableAttribute(tableName: 'table2')]
 class Class2
 {
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute(fieldName: "id_table1", parentTable: "table1")]
-    public ?int $idTable1;
+    public ?int $idTable1 = null;
 }
 
 $repository1 = new Repository($executor, Class1::class);

@@ -46,10 +46,10 @@ class MyClass
     use ActiveRecord;
     
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute(fieldName: "some_property")]
-    public ?int $someProperty;
+    public ?int $someProperty = null;
 }
 ```
 
@@ -99,39 +99,40 @@ $myClass->save();
 
 The new fluent query API provides a more intuitive way to build and execute queries.
 `MyClass::where()` takes a SQL condition string and its parameters; to filter with an `IteratorFilter`,
-use `MyClass::filter()` or `MyClass::newQuery()->where($iteratorFilter)`.
+use `MyClass::filter()` or `MyClass::newQuery()->where($iteratorFilter)`. The conditions are SQL, so they use the
+column names (`some_property`), not the property names.
 
 ```php
 // Get first record matching criteria
-$myClass = MyClass::where('someProperty = :value', ['value' => 123])
+$myClass = MyClass::where('some_property = :value', ['value' => 123])
     ->first();
 
 // Get first record or throw exception if not found
-$myClass = MyClass::where('someProperty = :value', ['value' => 123])
+$myClass = MyClass::where('some_property = :value', ['value' => 123])
     ->firstOrFail();
 
 // Check if records exist
-if (MyClass::where('someProperty > :min', ['min' => 100])->exists()) {
+if (MyClass::where('some_property > :min', ['min' => 100])->exists()) {
     echo "Records found!";
 }
 
 // Or throw an exception if none is found
-MyClass::where('someProperty > :min', ['min' => 100])->existsOrFail();
+MyClass::where('some_property > :min', ['min' => 100])->existsOrFail();
 
 // Get all matching records as array
-$myClassList = MyClass::where('someProperty = :value', ['value' => 123])
+$myClassList = MyClass::where('some_property = :value', ['value' => 123])
     ->orderBy(['id DESC'])
     ->toArray();
 
 // Chain multiple conditions
-$myClass = MyClass::where('someProperty > :min', ['min' => 100])
-    ->where('someProperty < :max', ['max' => 200])
-    ->orderBy(['someProperty'])
+$myClass = MyClass::where('some_property > :min', ['min' => 100])
+    ->where('some_property < :max', ['max' => 200])
+    ->orderBy(['some_property'])
     ->first();
 
 // Build query step by step
 $query = MyClass::newQuery()
-    ->where('someProperty = :value', ['value' => 123])
+    ->where('some_property = :value', ['value' => 123])
     ->orderBy(['id DESC'])
     ->limit(0, 10);
 
@@ -141,7 +142,7 @@ $results = $query->toArray();
 ### Complex Filtering (Legacy)
 
 ```php
-$myClassList = MyClass::filter((new IteratorFilter())->and('someProperty', Relation::Equal, 123));
+$myClassList = MyClass::filter((new IteratorFilter())->and('some_property', Relation::Equal, 123));
 foreach ($myClassList as $myClass) {
     echo $myClass->someProperty;
 }

@@ -1,0 +1,22 @@
+{
+  "name": "byjg/micro-orm-benchmark",
+  "description": "Compares MicroORM with Eloquent and Doctrine ORM on the same SQLite table. Not part of the package.",
+  "type": "project",
+  "license": "MIT",
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "repositories": [
+    {"type": "path", "url": "..", "options": {"symlink": true}}
+  ],
+  "require": {
+    "php": ">=8.3",
+    "ext-pdo_sqlite": "*",
+    "byjg/micro-orm": "*@dev",
+    "illuminate/database": "^12.0",
+    "doctrine/orm": "^3.3",
+    "symfony/cache": "^7.0"
+  },
+  "autoload": {
+    "psr-4": {"Bench\\": "src/"}
+  }
+}

@@ -24,7 +24,7 @@ $repository->save($user, new RequireChangedValuesConstraint(['name', 'email']));
 ```
 
 If you try to update a record without changing the specified field(s), a `RequireChangedValuesConstraintException` will
-be thrown.
+be thrown. The properties are read through their getters (`getName()`, `getEmail()`), so the model must have them.
 
 ### CustomConstraint
 

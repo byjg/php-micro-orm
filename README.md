@@ -40,7 +40,7 @@ $user = User::get(1);                                   // Active Record (the Ac
 Key Features:
 
 * Can be used with any DTO, Entity, Model or whatever class with public properties or with getter and setter
-* The repository support a variety of datasources: MySql, Sqlite, Postgres, MySQL, Oracle (see byjg/anydataset)
+* The repository support a variety of datasources: MySQL, SQLite, PostgreSQL, SQL Server, Oracle (see byjg/anydataset-db)
 * A class Mapper is used for mapping the Entity and the repository
 * Powerful mapper functions for automatic data transformation between models and database
 * Small and simple to use
@@ -179,6 +179,7 @@ or
 
 ```php
 $query = Query::getInstance()
+    ->table('mytable')
     ->field('name')
     ->where('company_id = :cid', ['cid' => 1]);
 

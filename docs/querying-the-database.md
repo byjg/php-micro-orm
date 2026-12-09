@@ -53,7 +53,7 @@ $collection = $orderRepository->getByQuery(
 ## QueryBasic Object
 
 The query basic object contains the essential methods to query the database. It can be used 
-in the `Union` class, and can be converted to a `Updatable` object.
+in the `Union` class. An `UpdateQuery`, `InsertQuery` or `DeleteQuery` can be converted to a query with `convert()`.
 
 ### Methods
 
@@ -248,3 +248,6 @@ $union = \ByJG\MicroOrm\Union::getInstance()
     ->orderBy(['name'])
     ->limit(10, 20);
 ```
+
+Each query keeps its own parameter values. When two queries use the same parameter name, the Union renames
+the parameter of the later query (`:part` becomes `:part__u1`), so the queries can use different values.

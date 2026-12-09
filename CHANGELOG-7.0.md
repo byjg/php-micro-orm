@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Overview
 
 Version 7.0 rewires the entire observer system on top of the low-level `DatabaseExecutor` observer
@@ -221,6 +218,9 @@ The rest comes from byjg/anydataset-db and byjg/serializer 7.0 (entity defaults 
   matching what it actually supports
 - Relationships declared before the parent mapper was registered (`parentTable` pointing to a table not yet known)
   were never completed. `ORM::getRelationship()` now resolves them once the parent mapper is registered
+- `Union`: two queries using the same parameter name shared the value of the last query (the parameters were
+  merged with `array_merge`). The parameter of the later query is now renamed (`:name` becomes `:name__u1`), as
+  `Repository::bulkExecute()` already did, so each query keeps its own value
 
 ## Migration from 6.x
 
@@ -244,9 +244,6 @@ The rest comes from byjg/anydataset-db and byjg/serializer 7.0 (entity defaults 
 
 - `byjg/anydataset-db` is now `^7.0`.
 - `byjg/cache-engine` is now `^7.0`.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 

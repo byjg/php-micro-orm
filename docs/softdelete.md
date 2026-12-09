@@ -32,10 +32,10 @@ class MyModel
     use DeletedAt;
 
     #[FieldAttribute(fieldName: 'id', primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute(fieldName: 'name')]
-    public ?string $name;
+    public ?string $name = null;
 }
 ```
 
@@ -50,13 +50,13 @@ use ByJG\MicroOrm\Attributes\TableAttribute;
 class MyModel
 {
     #[FieldAttribute(fieldName: 'id', primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute(fieldName: 'name')]
-    public ?string $name;
+    public ?string $name = null;
 
     #[FieldAttribute(fieldName: 'deleted_at', syncWithDb: false)]
-    public ?string $deletedAt;
+    public ?string $deletedAt = null;
 }
 ```
 
@@ -70,9 +70,9 @@ use ByJG\MicroOrm\MapperFunctions\ReadOnlyMapper;
 
 class MyModel
 {
-    public ?int $id;
-    public ?string $name;
-    public ?string $deletedAt;
+    public ?int $id = null;
+    public ?string $name = null;
+    public ?string $deletedAt = null;
 }
 
 // Creating the mapping

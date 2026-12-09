@@ -94,10 +94,9 @@ class Union implements QueryBuilderInterface
     {
         $unionQuery = [];
         $params = [];
-        foreach ($this->queryList as $query) {
+        foreach ($this->queryList as $i => $query) {
             $build = $query->build($dbDriver);
-            $unionQuery[] = $build->getSql();
-            $params = array_merge($params, $build->getParams());
+            $unionQuery[] = ORMHelper::mergeParams($build->getSql(), $build->getParams(), $params, '__u' . $i);
         }
 
         $unionQuery = implode(" UNION ", $unionQuery);

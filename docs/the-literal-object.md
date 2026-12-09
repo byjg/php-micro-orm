@@ -34,6 +34,7 @@ The same applies when you are doing a query:
 use ByJG\MicroOrm\Literal\Literal;
 
 $query = Query::getInstance()
+    ->table('users')
     ->field('name')
     ->where('createdate < :date', ['date' => new Literal('NOW()')]);
 ```

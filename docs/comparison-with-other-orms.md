@@ -29,8 +29,8 @@ these differences will help you choose the right tool for your project.
 | **Events/Observers**      | ✅ Yes                                         | ✅ Yes                                 | ✅ Yes (Lifecycle callbacks)                           |
 | **Relationships**         | ✅ Semi-Auto (parentTable) + Manual JOINs      | Auto (hasMany, belongsTo, etc.)       | Auto (OneToMany, ManyToOne, etc.)                     |
 | **Composite Keys**        | ✅ Yes                                         | ❌ Limited                             | ✅ Yes                                                 |
-| **Performance**           | **Fast** - Minimal overhead                   | Good - Some magic overhead            | Good - Can be heavy                                   |
-| **Memory Usage**          | **Low** - No caching                          | Medium                                | High - Unit of Work overhead                          |
+| **Performance**           | Fastest reads; one statement per `save()`     | Slower reads; one statement per save  | Fastest bulk inserts (batched `flush()`)              |
+| **Memory Usage**          | **Low** - No caching                          | ~5x MicroORM when reading             | ~5x MicroORM when reading; Unit of Work until `clear()` |
 | **Database Support**      | MySQL, PostgreSQL, Oracle, SQLite, SQL Server | MySQL, PostgreSQL, SQLite, SQL Server | MySQL, PostgreSQL, Oracle, SQLite, SQL Server, + more |
 | **Best For**              | Microservices, APIs, simple apps              | Laravel applications                  | Enterprise, complex domains                           |
 
@@ -113,22 +113,22 @@ MicroORM supports relationships through `FieldAttribute(parentTable:)` which aut
 #[TableAttribute(tableName: 'users')]
 class User {
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute]
-    public ?string $name;
+    public ?string $name = null;
 }
 
 #[TableAttribute(tableName: 'posts')]
 class Post {
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
 
     #[FieldAttribute(fieldName: "user_id", parentTable: "users")]
-    public ?int $userId;  // Defines FK relationship to users table
+    public ?int $userId = null;  // Defines FK relationship to users table
 
     #[FieldAttribute]
-    public ?string $title;
+    public ?string $title = null;
 }
 
 // 2. Build a JOIN query from the relationship
@@ -209,15 +209,15 @@ $users = User::select(['id', 'name', 'email'])
 // ✅ Full support
 #[TableAttribute(tableName: 'items')]
 class Item {
-    #[FieldAttribute(primaryKey: true)]
-    public int $storeId;
+    #[FieldAttribute(primaryKey: true, fieldName: 'store_id')]
+    public ?int $storeId = null;
 
-    #[FieldAttribute(primaryKey: true)]
-    public int $itemId;
+    #[FieldAttribute(primaryKey: true, fieldName: 'item_id')]
+    public ?int $itemId = null;
 }
 
 $repository = new Repository($executor, Item::class);
-$item = $repository->get(['storeId' => 1, 'itemId' => 5]);
+$item = $repository->get([1, 5]);  // or ['store_id' => 1, 'item_id' => 5] (column names)
 ```
 
 **Eloquent:**
@@ -318,9 +318,9 @@ $executor->beginTransaction();
 try {
     $repository->save($user1);
     $repository->save($user2);
-    $executor->commit();
+    $executor->commitTransaction();
 } catch (\Exception $e) {
-    $executor->rollback();
+    $executor->rollbackTransaction();
 }
 ```
 
@@ -416,6 +416,7 @@ $query = Query::getInstance()
 $users = $repository->getByQuery($query);
 
 // 2. Union - Combine multiple queries
+// Each query keeps its own parameter values, even with the same name
 $query1 = Query::getInstance()->table('users')->where('status = :s', ['s' => 'active']);
 $query2 = Query::getInstance()->table('users')->where('status = :s', ['s' => 'premium']);
 $union = Union::getInstance()->addQuery($query1)->addQuery($query2);
@@ -705,12 +706,21 @@ foreach ($user->getPosts() as $post) { // ← Triggers query NOW
 // Result: More features, more overhead
 ```
 
-**Benchmark Example** (processing 10,000 records):
+**Benchmark** (10,000 rows, SQLite, PHP 8.5 with OPcache, median of 5 runs, 2026-12-09):
 
-- **MicroORM**: ~50MB memory, ~2 seconds
-- **Doctrine**: ~200MB memory, ~5 seconds
+| Scenario                         | MicroORM        | Eloquent          | Doctrine          |
+|----------------------------------|-----------------|-------------------|-------------------|
+| Insert, one entity at a time     | 234 ms, 0.4 MB  | 265 ms, 1.9 MB    | 116 ms, 3.2 MB    |
+| Read all rows as entities        | 22 ms, 2.5 MB   | 48 ms, 12.9 MB    | 45 ms, 12.1 MB    |
 
-*(Note: Actual performance depends on many factors)*
+MicroORM reads about twice as fast as the other two, with a fifth of the memory. Doctrine inserts
+about twice as fast, because it writes the persisted entities in batches at `flush()`, while
+MicroORM and Eloquent write each row on `save()`. All three are in the tens or hundreds of
+milliseconds: the ORM is rarely the bottleneck next to the database and the network.
+
+The script, the exact library versions, the method and how to rerun it are in
+[benchmark/](https://github.com/byjg/php-micro-orm/tree/master/benchmark). Numbers on your machine
+and database will differ; the ratios are what to compare.
 
 #### When to Choose
 
@@ -868,10 +878,10 @@ class User {
     public ?int $id = null;
 
     #[FieldAttribute]
-    public string $name;
+    public ?string $name = null;
 
-    public function getName(): string { return $this->name; }
-    public function setName(string $name): void { $this->name = $name; }
+    public function getName(): ?string { return $this->name; }
+    public function setName(?string $name): void { $this->name = $name; }
 }
 
 $repository = new Repository($executor, User::class);
@@ -893,7 +903,7 @@ $repository->save($user);
 
 ## Domain-Driven Design + Event-Driven Architecture
 
-**Yes, you're absolutely correct!** When you use MicroORM with Attributes and Observers, you're implementing key
+When you use MicroORM with Attributes and Observers, you're implementing key
 patterns from both Domain-Driven Design (DDD) and Event-Driven Architecture (EDA).
 
 ### How MicroORM Supports DDD + Event-Driven
@@ -925,6 +935,10 @@ class UserStatusChangedObserver implements ObserverProcessorInterface
                 $this->messageBus->publish(new UserStatusChangedEvent($newInstance));
             }
         }
+    }
+
+    public function onError(Throwable $exception, ObserverData $observerData): void
+    {
     }
 }
 
@@ -1023,6 +1037,15 @@ class EventStoreObserver implements ObserverProcessorInterface
 
         $this->eventStore->append($event);
     }
+
+    public function getObservedTable(): string
+    {
+        return 'orders';
+    }
+
+    public function onError(Throwable $exception, ObserverData $observerData): void
+    {
+    }
 }
 ```
 
@@ -1100,6 +1123,8 @@ $repository->addObserver(new class implements ObserverProcessorInterface {
             }
         }
     }
+
+    public function onError(Throwable $exception, ObserverData $observerData): void {}
 });
 
 // 3. Execute business operation

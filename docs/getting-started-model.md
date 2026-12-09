@@ -18,8 +18,6 @@ The Model can be:
 
 Micro ORM determines the property name based on the following rules:
 
-I'll convert that information into a table for you.
-
 | Property Visibility  | Property Name Determination                                        |
 |----------------------|--------------------------------------------------------------------|
 | Public               | Property name is used directly                                     |
@@ -28,7 +26,7 @@ I'll convert that information into a table for you.
 Example:
 
 ```php
-public ?int $name = null;  // Property name is 'name' 
+public ?string $name = null;  // Property name is 'name' 
 
 protected ?int $id = null; // Property name is 'id'
 
@@ -172,6 +170,7 @@ or
 
 ```php
 $query = Query::getInstance()
+    ->table('mytable')
     ->field('name')
     ->where('company_id = :cid', ['cid' => 1]);
 
