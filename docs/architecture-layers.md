@@ -67,7 +67,7 @@ public function testQueryBuilder()
         ->where('status = :status', ['status' => 'active']);
 
     $sql = $query->build($driver)->getSql();
-    $this->assertEquals('SELECT * FROM users WHERE status = :status', $sql);
+    $this->assertEquals('SELECT  * FROM users WHERE status = :status', $sql);
 }
 ```
 

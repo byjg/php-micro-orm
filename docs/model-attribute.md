@@ -27,10 +27,10 @@ class MyModel
     public ?int $companyId = null;
     
     #[FieldAttribute(fieldName: 'created_at')]
-    protected ?string $createdAt;
+    protected ?string $createdAt = null;
     
     #[FieldAttribute(fieldName: 'updated_at')]
-    protected ?string $updatedAt;
+    protected ?string $updatedAt = null;
     
     public function getCreatedAt(): ?string
     {

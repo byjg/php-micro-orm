@@ -113,8 +113,8 @@ $query = Query::getInstance()
     ->orderBy(['name'])
     ->limit(0, 10);
 
-$sqlStatement = $query->build();
-// Result: SELECT id, name, email FROM users WHERE age > :min_age AND status = :status ORDER BY name LIMIT 0, 10
+$sqlStatement = $query->build($dbDriver); // limit() and top() need the driver
+// Result (MySQL): SELECT id, name, email FROM users WHERE age > :min_age AND status = :status ORDER BY name LIMIT 0, 10
 ```
 
 ## Using Iterators
@@ -224,8 +224,8 @@ $updateQuery = UpdateQuery::getInstance()
     ->set('users.status', 'premium')
     ->where('orders.total > :amount', ['amount' => 1000]);
 
-$sqlStatement = $updateQuery->build();
-// Result: UPDATE users INNER JOIN orders ON users.id = orders.user_id SET users.status = :status WHERE orders.total > :amount
+$sqlStatement = $updateQuery->build($dbDriver); // a join needs the driver (or its SqlDialect)
+// Result (MySQL): UPDATE users INNER JOIN orders ON users.id = orders.user_id SET users.status = :status WHERE orders.total > :amount
 ```
 
 ## Notes
@@ -237,4 +237,4 @@ $sqlStatement = $updateQuery->build();
 4. The generated SQL is optimized for the specific database driver being used (if provided).
 5. The method supports all standard SQL operations while maintaining database-agnostic syntax.
 6. When using iterators, the results are processed one at a time, making it memory-efficient for large datasets.
-7. Update queries require a WHERE clause to prevent accidental updates of all records.
+7. Update and delete queries require a WHERE clause to prevent accidental changes to all records.

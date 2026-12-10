@@ -66,7 +66,7 @@ The `queryInstance` method creates an instance of the Query class pre-setting th
 based on the Mapper and in the values of the model.
 
 ```php
-$model = $repository->entity();
+$model = $repository->entity([]);
 $model->setCompanyId(1);
 $query = $repository->queryInstance($model);
 ```
@@ -90,7 +90,7 @@ $mapper = $repository->getMapper();
 
 The `getExecutor` method returns the `DatabaseExecutor` used for read operations. It allows you to use SQL commands
 directly.
-To find more about the executor, please refer to the [AnyDataset documentation](https://github.com/byjg/anydataset)
+To find more about the executor, please refer to the [AnyDataset DB documentation](https://github.com/byjg/php-anydataset-db)
 and the [Query](querying-the-database.md).
 
 ```php
@@ -152,8 +152,9 @@ The `getByQuery` method retrieves an array of the model from the database by a q
 
 ```php
 $query = Query::getInstance()
+    ->table('mytable')
     ->where('company_id = :cid', ['cid' => 1])
-    ->orderBy('name');
+    ->orderBy(['name']);
 
 $result = $repository->getByQuery($query);
 ```
@@ -166,7 +167,7 @@ $filterModel = $repository->entity([
 ]);
 
 $query = $repository->queryInstance($filterModel);
-$query->orderBy('name');
+$query->orderBy(['name']);
 
 $result = $repository->getByQuery($query);
 ```
@@ -188,9 +189,10 @@ instances:
 
 ```php
 $query = Query::getInstance()
+    ->table('mytable')
     ->field('name')
     ->field('COUNT(*) as count')
-    ->groupBy('name');
+    ->groupBy(['name']);
 
 $result = $repository->getByQueryRaw($query);
 ```
@@ -201,6 +203,7 @@ The `getScalar` method retrieves a single scalar value from the database by a qu
 
 ```php
 $query = Query::getInstance()
+    ->table('mytable')
     ->field('count(*)')
     ->where('company_id = :cid', ['cid' => 1]);
     

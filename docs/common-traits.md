@@ -96,10 +96,10 @@ class MyModel
     use DeletedAt;
     
     #[FieldAttribute(primaryKey: true)]
-    public ?int $id;
+    public ?int $id = null;
     
     #[FieldAttribute()]
-    public ?string $name;
+    public ?string $name = null;
     
     // The rest of your model properties and methods
 }

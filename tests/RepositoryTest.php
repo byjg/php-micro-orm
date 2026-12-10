@@ -1680,7 +1680,7 @@ class RepositoryTest extends TestCase
         $this->assertNull($deletedAt); 
 
         // Update the record OUTSIDE the Active Record
-        $this->repository->getExecutorWrite()->execute("UPDATE info SET iduser = 4, property = 44.44 WHERE id = 3");
+        $this->repository->getExecutorWrite()->execute("UPDATE info SET iduser = 4, property = 44.44, updated_at = updated_at WHERE id = 3");
 
         // Check model isn't updated (which is the expected behavior)
         $this->assertEquals(3, $model->getPk());

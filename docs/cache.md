@@ -16,6 +16,7 @@ Here is an example of how to use the cache mechanism:
 <?php
 
 $query = Query::getInstance()
+    ->table('mytable')
     ->where('id = :id1', ['id1'=>3]);
 
 $cacheEngine = /* any SimpleCache implementation */;

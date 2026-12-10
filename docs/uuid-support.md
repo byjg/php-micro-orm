@@ -165,7 +165,7 @@ use ByJG\MicroOrm\Attributes\TableAttribute;
 class User
 {
     #[FieldAttribute(primaryKey: true)]
-    protected int $id;
+    protected ?int $id = null;
 
     #[FieldUuidAttribute(fieldName: 'external_id')]
     protected ?string $externalId = null;

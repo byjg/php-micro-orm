@@ -116,15 +116,17 @@ One of the most powerful use cases for Mapper objects is implementing **Clean Ar
 <?php
 namespace App\Domain\User;
 
-// Pure domain model - no attributes, no ORM knowledge
+// Pure domain model - no attributes, no ORM knowledge.
+// The repository creates it with `new User()` and fills the private properties
+// through the setters, so the constructor arguments must be optional.
 class User
 {
-    private string $id;
-    private string $email;
-    private string $name;
-    private \DateTimeImmutable $createdAt;
+    private ?string $id = null;
+    private ?string $email = null;
+    private ?string $name = null;
+    private ?\DateTimeImmutable $createdAt = null;
 
-    public function __construct(string $id, string $email, string $name)
+    public function __construct(?string $id = null, ?string $email = null, ?string $name = null)
     {
         $this->id = $id;
         $this->email = $email;
@@ -141,10 +143,15 @@ class User
         $this->email = $newEmail;
     }
 
-    public function getId(): string { return $this->id; }
-    public function getEmail(): string { return $this->email; }
-    public function getName(): string { return $this->name; }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getId(): ?string { return $this->id; }
+    public function getEmail(): ?string { return $this->email; }
+    public function getName(): ?string { return $this->name; }
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+
+    public function setId(?string $id): void { $this->id = $id; }
+    public function setEmail(?string $email): void { $this->email = $email; }
+    public function setName(?string $name): void { $this->name = $name; }
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): void { $this->createdAt = $createdAt; }
 }
 ```
 
